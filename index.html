@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🚂 Railway Ticket Manager</title>
+  <meta name="description" content="Manage, search, share and download IRCTC railway tickets with contacts and WhatsApp sharing">
+  <meta name="theme-color" content="#2563EB">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TatkalShare">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+/* ── Design Tokens & Themes ── */
+:root {
+  --bg: #0B1120;
+  --surface: #131D31;
+  --s2: #1A2640;
+  --s3: #233354;
+  --border: #2B3D63;
+  --border-light: rgba(255,255,255,0.08);
+  --primary: #3B82F6;
+  --pd: #2563EB;
+  --glow: rgba(59,130,246,0.25);
+  --accent: #10B981;
+  --ag: rgba(16,185,129,0.2);
+  --danger: #EF4444;
+  --warn: #F59E0B;
+  --text: #F8FAFC;
+  --t2: #94A3B8;
+  --t3: #64748B;
+  --wa: #25D366;
+  --wa-dark: #128C7E;
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --hh: 62px;
+  --bnh: 64px;
+  --fab: 54px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --r-full: 9999px;
+  --sh-sm: 0 2px 6px rgba(0,0,0,0.3);
+  --sh-md: 0 6px 18px rgba(0,0,0,0.4);
+  --sh-lg: 0 12px 32px rgba(0,0,0,0.5);
+  --ease: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="light"] {
+  --bg: #F1F5F9;
+  --surface: #FFFFFF;
+  --s2: #F8FAFC;
+  --s3: #E2E8F0;
+  --border: #CBD5E1;
+  --border-light: rgba(0,0,0,0.06);
+  --primary: #2563EB;
+  --pd: #1D4ED8;
+  --glow: rgba(37,99,235,0.15);
+  --accent: #059669;
+  --ag: rgba(5,150,105,0.15);
+  --danger: #DC2626;
+  --warn: #D97706;
+  --text: #0F172A;
+  --t2: #475569;
+  --t3: #64748B;
+  --wa: #16A34A;
+  --sh-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --sh-md: 0 4px 14px rgba(0,0,0,0.08);
+  --sh-lg: 0 10px 28px rgba(0,0,0,0.12);
+}
+
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: var(--font); font-size: 14px; color: var(--text); background: var(--bg);
+  min-height: 100%; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+  transition: background-color var(--ease), color var(--ease);
+}
+button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }
+a { color: var(--primary); text-decoration: none; }
+input, select, textarea { font-family: inherit; color: inherit; }
+
+/* ── Main Layout ── */
+.app { display: flex; flex-direction: column; min-height: 100vh; max-width: 900px; margin: 0 auto; position: relative; }
+
+/* ── Header ── */
+.hdr {
+  position: sticky; top: 0; z-index: 100; height: var(--hh); display: flex; align-items: center; gap: 10px;
+  padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--border);
+  box-shadow: var(--sh-sm); backdrop-filter: blur(8px);
+}
+.hdr .logo { font-size: 22px; line-height: 1; }
+.hdr .title-area { flex: 1; display: flex; flex-direction: column; }
+.hdr .title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.hdr .sub-title { font-size: 11px; color: var(--t3); }
+.hdr-actions { display: flex; align-items: center; gap: 6px; }
+
+.icon-btn {
+  width: 36px; height: 36px; border-radius: var(--r-md); background: var(--s2);
+  border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+  font-size: 16px; transition: all var(--ease);
+}
+.icon-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--s3); }
+.icon-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* ── Content ── */
+.content { flex: 1; padding: 14px 16px; padding-bottom: calc(var(--bnh) + 30px); }
+
+/* ── Bottom Nav ── */
+.bnav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 900px;
+  height: var(--bnh); display: flex; align-items: center; background: var(--surface);
+  border-top: 1px solid var(--border); box-shadow: 0 -4px 16px rgba(0,0,0,0.15); z-index: 100;
+}
+.nb {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px;
+  color: var(--t3); font-size: 11px; font-weight: 600; transition: color var(--ease);
+  min-height: 44px; border-radius: var(--r-md);
+}
+.nb .ni { font-size: 18px; line-height: 1; }
+.nb:hover, .nb.active { color: var(--primary); }
+
+/* ── Floating Action Button (FAB) ── */
+.fab {
+  position: fixed; bottom: calc(var(--bnh) + 16px); right: 20px; width: var(--fab); height: var(--fab);
+  border-radius: var(--r-full); background: linear-gradient(135deg, var(--primary), var(--pd)); color: #fff;
+  font-size: 22px; display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--sh-md), 0 0 20px var(--glow); z-index: 90; transition: all var(--ease); border: none;
+}
+.fab:active { transform: scale(0.92); }
+
+/* ── Multi-Select Banner ── */
+.selbanner {
+  position: sticky; top: var(--hh); z-index: 95; background: linear-gradient(135deg, #1E3A8A, #2563EB);
+  color: #fff; padding: 10px 16px; display: none; align-items: center; justify-content: space-between;
+  gap: 10px; font-size: 13px; font-weight: 600; margin: -14px -16px 14px -16px; box-shadow: var(--sh-md);
+}
+.selbanner.vis { display: flex; animation: slideDown 180ms var(--ease); }
+@keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+
+/* ── Search Bar ── */
+.srch { position: relative; margin-bottom: 12px; }
+.srch input {
+  width: 100%; padding: 11px 40px 11px 40px; background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: var(--r-full); color: var(--text); font-size: 14px; outline: none;
+  transition: all var(--ease); box-shadow: var(--sh-sm);
+}
+.srch input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--glow); }
+.srch .si { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--t3); pointer-events: none; }
+.srch .sc { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--t3); display: none; padding: 4px; cursor: pointer; }
+.srch input:not(:placeholder-shown) ~ .sc { display: block; }
+
+/* ── Filter Chips ── */
+.frow { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
+.frow::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0; padding: 6px 14px; border-radius: var(--r-full); background: var(--surface);
+  border: 1.5px solid var(--border); color: var(--t2); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+  transition: all var(--ease); min-height: 32px; display: flex; align-items: center; gap: 6px; box-shadow: var(--sh-sm);
+}
+.chip:hover { border-color: var(--primary); color: var(--primary); }
+.chip.on { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 2px 10px var(--glow); }
+.chip.archive.on { background: #64748B; border-color: #64748B; color: #fff; }
+
+/* ── Filter Modal / Panel ── */
+.fpanel {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--r-lg);
+  padding: 16px; margin-bottom: 16px; display: none; gap: 12px; flex-wrap: wrap; box-shadow: var(--sh-md);
+}
+.fpanel.open { display: flex; animation: fadeIn var(--ease); }
+.ff { flex: 1; min-width: 140px; }
+.ff label { display: block; font-size: 11px; font-weight: 700; color: var(--t3); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+.ff input, .ff select {
+  width: 100%; padding: 8px 12px; background: var(--s2); border: 1.5px solid var(--border);
+  border-radius: var(--r-md); color: var(--text); font-size: 13px; outline: none; transition: border-color var(--ease); min-height: 38px;
+}
+.ff input:focus, .ff select:focus { border-color: var(--primary); }
+.factions { width: 100%; display: flex; gap: 8px; justify-content: flex-end; padding-top: 10px; border-top: 1px solid var(--border); margin-top: 6px; }
+
+/* ── Section Header ── */
+.sh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+.st { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.sc2 { font-size: 12px; color: var(--t3); font-weight: 500; }
+.view-tools { display: flex; align-items: center; gap: 6px; }
+
+/* ── Redesigned Ticket Card (UI & UX) ── */
+.tc {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--r-xl);
+  padding: 16px 18px; margin-bottom: 14px; transition: all var(--ease); position: relative;
+  overflow: hidden; box-shadow: var(--sh-sm); display: flex; flex-direction: column; gap: 12px;
+}
+.tc::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+  background: var(--primary); border-radius: 4px 0 0 4px;
+}
+.tc.status-cnf::before { background: var(--accent); }
+.tc.status-wl::before { background: var(--warn); }
+.tc.status-rac::before { background: var(--primary); }
+.tc:hover { border-color: var(--primary); box-shadow: var(--sh-md); transform: translateY(-1px); }
+.tc.sel { border-color: var(--primary); background: var(--s2); box-shadow: 0 0 0 2px var(--glow); }
+
+/* Alternating ticket card shades */
+.tc:nth-child(odd) {
+  background: var(--surface);
+}
+.tc:nth-child(even) {
+  background: var(--s2);
+  border-color: rgba(59, 130, 246, 0.22);
+}
+[data-theme="light"] .tc:nth-child(odd) {
+  background: #FFFFFF;
+}
+[data-theme="light"] .tc:nth-child(even) {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+}
+
+/* Card Header */
+.tc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tc-pnr-wrap { display: flex; align-items: center; gap: 8px; }
+.tc-pnr { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--primary); letter-spacing: 0.05em; }
+.tc-copy-icon { font-size: 13px; color: var(--t3); cursor: pointer; padding: 2px 4px; border-radius: var(--r-sm); }
+.tc-copy-icon:hover { color: var(--primary); background: var(--s3); }
+.tc-badges { display: flex; align-items: center; gap: 6px; }
+
+/* Status & Class Badges */
+.badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: var(--r-full); font-size: 11px; font-weight: 700; letter-spacing: 0.03em; }
+.badge.cnf { background: rgba(16,185,129,0.15); color: var(--accent); border: 1px solid var(--accent); }
+.badge.wl  { background: rgba(245,158,11,0.15); color: var(--warn); border: 1px solid var(--warn); }
+.badge.rac { background: rgba(59,130,246,0.15); color: var(--primary); border: 1px solid var(--primary); }
+.badge.cls { background: var(--s3); color: var(--t2); border: 1px solid var(--border); }
+.badge.booked-tag { background: rgba(99,102,241,0.12); color: #818CF8; border: 1px solid rgba(99,102,241,0.3); font-size: 10.5px; }
+
+/* Assignee Pill on Card */
+.tc-contact-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: var(--r-full);
+  background: var(--s2); border: 1px dashed var(--border); color: var(--t2); font-size: 11.5px;
+  font-weight: 600; cursor: pointer; transition: all var(--ease);
+}
+.tc-contact-pill:hover { border-color: var(--primary); color: var(--primary); background: var(--s3); }
+.tc-contact-pill.assigned { background: rgba(37,211,102,0.12); border: 1px solid var(--wa); color: var(--wa); }
+
+/* Route Area */
+.tc-route { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0; }
+.tc-station { display: flex; flex-direction: column; min-width: 80px; }
+.tc-station.dest { text-align: right; }
+.tc-stn-code { font-size: 24px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+.tc-stn-name { font-size: 12px; color: var(--t3); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+.tc-mid { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 4px; }
+.tc-train-info { font-size: 12px; font-weight: 600; color: var(--t2); text-align: center; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tc-arrow-line { width: 100%; display: flex; align-items: center; justify-content: center; position: relative; color: var(--primary); }
+.tc-arrow-line::before { content: ''; position: absolute; left: 10%; right: 10%; height: 1.5px; background: var(--border); z-index: 1; }
+.tc-arrow-symbol { position: relative; z-index: 2; background: var(--surface); padding: 0 6px; font-size: 14px; font-weight: bold; }
+
+/* Meta Info Grid */
+.tc-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 12px; color: var(--t2);
+  padding: 8px 12px; background: var(--s2); border-radius: var(--r-md); border: 1px solid var(--border-light);
+}
+.tc-meta-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; }
+
+/* Passenger Collapse / Expand */
+.tc-pax-box { border-top: 1px solid var(--border-light); padding-top: 10px; }
+.tc-pax-summary {
+  display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+  user-select: none; font-size: 13px; font-weight: 600;
+}
+.tc-pax-primary { display: flex; align-items: center; gap: 6px; color: var(--text); }
+.tc-pax-more-badge {
+  font-size: 11px; padding: 2px 7px; border-radius: var(--r-full); background: var(--s3);
+  color: var(--primary); font-weight: 700;
+}
+.tc-pax-list {
+  display: none; flex-direction: column; gap: 6px; margin-top: 8px; padding: 10px;
+  background: var(--s2); border-radius: var(--r-md); border: 1px solid var(--border-light); font-size: 12px;
+}
+.tc-pax-list.open { display: flex; animation: fadeIn var(--ease); }
+.tc-pax-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 4px; }
+.tc-pax-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+/* Action Buttons */
+.tc-actions { display: flex; gap: 8px; border-top: 1px solid var(--border-light); padding-top: 12px; flex-wrap: wrap; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px;
+  border-radius: var(--r-md); font-size: 13px; font-weight: 600; font-family: inherit;
+  transition: all var(--ease); min-height: 38px; white-space: nowrap; cursor: pointer; border: none;
+}
+.btn:active { transform: scale(0.96); }
+.btn-pr { background: linear-gradient(135deg, var(--primary), var(--pd)); color: #fff; box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
+.btn-pr:hover { filter: brightness(1.1); }
+.btn-gh { background: var(--s2); border: 1.5px solid var(--border); color: var(--t2); }
+.btn-gh:hover { border-color: var(--primary); color: var(--primary); background: var(--s3); }
+.btn-wa { background: var(--wa); color: #fff; box-shadow: 0 2px 8px rgba(37,211,102,0.25); }
+.btn-wa:hover { filter: brightness(1.08); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-sm { padding: 5px 10px; font-size: 11.5px; min-height: 30px; border-radius: var(--r-sm); }
+
+/* ── Dense Table View ── */
+.dense-table-wrap {
+  display: none; width: 100%; overflow-x: auto; background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: var(--r-lg); box-shadow: var(--sh-sm); margin-bottom: 16px;
+}
+.dense-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+.dense-table th { background: var(--s2); padding: 10px 12px; font-weight: 700; color: var(--t2); border-bottom: 1.5px solid var(--border); white-space: nowrap; }
+.dense-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.dense-table tr:hover { background: var(--s2); }
+
+/* ── Modals & Bottom Sheets ── */
+.sovl {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px);
+  z-index: 150; opacity: 0; pointer-events: none; transition: opacity var(--ease);
+}
+.sovl.open { opacity: 1; pointer-events: auto; }
+.bsheet {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%) translateY(100%);
+  width: 100%; max-width: 650px; background: var(--surface); border-radius: 20px 20px 0 0;
+  border-top: 1.5px solid var(--border); padding: 20px; z-index: 151; transition: transform var(--ease);
+  max-height: 85vh; overflow-y: auto; box-shadow: var(--sh-lg);
+}
+.bsheet.open { transform: translateX(-50%) translateY(0); }
+.shdl { width: 44px; height: 4px; background: var(--border); border-radius: var(--r-full); margin: 0 auto 16px; }
+.shtitle { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+/* ── Contacts Management UI ── */
+.contact-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px;
+  background: var(--s2); border: 1px solid var(--border); border-radius: var(--r-md); margin-bottom: 8px;
+}
+.contact-info { flex: 1; min-width: 0; }
+.contact-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.contact-sub { font-size: 12px; color: var(--t2); display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.contact-badge { font-size: 10px; padding: 2px 6px; border-radius: var(--r-sm); background: var(--s3); color: var(--t3); }
+
+/* ── Dispatch Queue Modal UI ── */
+.queue-card {
+  background: var(--s2); border: 1.5px solid var(--border); border-radius: var(--r-lg);
+  padding: 14px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px;
+}
+.queue-card.sent { border-color: var(--accent); background: rgba(16,185,129,0.06); }
+.queue-head { display: flex; justify-content: space-between; align-items: center; }
+.queue-target { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.queue-status { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-full); }
+.queue-status.pending { background: var(--s3); color: var(--t2); }
+.queue-status.done { background: rgba(16,185,129,0.2); color: var(--accent); }
+
+/* ── Stats & Activity ── */
+.sgrid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-bottom: 20px; }
+.scard { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--r-lg); padding: 16px; text-align: center; }
+.sval { font-size: 28px; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+.slbl { font-size: 11px; color: var(--t3); font-weight: 600; margin-top: 2px; text-transform: uppercase; }
+
+/* ── Toast Notifications ── */
+.toasts { position: fixed; bottom: calc(var(--bnh) + 20px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 200; pointer-events: none; width: min(92vw, 400px); }
+.toast { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--r-md); padding: 12px 16px; font-size: 13px; font-weight: 600; box-shadow: var(--sh-lg); display: flex; align-items: center; gap: 8px; pointer-events: auto; }
+.toast.ok { border-left: 4px solid var(--accent); }
+.toast.er { border-left: 4px solid var(--danger); }
+.toast.if { border-left: 4px solid var(--primary); }
+
+/* ── Utilities ── */
+.hidden { display: none !important; }
+.flex { display: flex; }
+.flex-1 { flex: 1; }
+.gap2 { gap: 8px; }
+.gap3 { gap: 12px; }
+.mt2 { margin-top: 8px; }
+.mt3 { margin-top: 12px; }
+.mt4 { margin-top: 16px; }
+.w100 { width: 100%; }
+.muted { color: var(--t3); }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.fi { animation: fadeIn var(--ease); }
+@media(min-width: 600px) { .sgrid { grid-template-columns: repeat(4, 1fr); } }
+  </style>
+</head>
+<body>
+
+<script>
+var DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxdMW4SQEfXS0CW2nXOLRQihrgrOapIWU1oRkL8yISwlvOy6uFhgfzWF-q2hGQw-dAn/exec';
+var GAS_URL = localStorage.getItem('rtm_gas_url') || '';
+try {
+  var _t = '<?!= webAppUrl ?>';
+  if (_t && !_t.includes('<?!')) GAS_URL = _t;
+} catch(e) {}
+if (!GAS_URL) GAS_URL = DEFAULT_GAS_URL;
+</script>
+
+<div class="app">
+
+  <!-- Header -->
+  <header class="hdr">
+    <span class="logo">🚂</span>
+    <div class="title-area">
+      <span class="title">Tatkal Ticket Manager</span>
+      <span class="sub-title" id="sub-status-bar">Fast Ticket Share & Contacts</span>
+    </div>
+    <div class="hdr-actions">
+      <!-- PWA Install Button -->
+      <button class="icon-btn" id="btn-install-pwa" title="Install App to Home Screen" style="display:none;color:var(--accent);" onclick="triggerPwaInstall()">📲</button>
+      <!-- Dark/Light Theme Toggle -->
+      <button class="icon-btn" id="btn-theme" title="Toggle Theme">🌙</button>
+      <!-- View Switcher (Cards / Dense Table) -->
+      <button class="icon-btn" id="btn-view" title="Toggle Card / Table View">📋</button>
+      <!-- Contacts Drawer -->
+      <button class="icon-btn" id="btn-open-contacts" title="Contacts & Groups">👥</button>
+      <!-- Settings -->
+      <button class="icon-btn" id="btn-open-settings" title="Settings">⚙️</button>
+      <!-- Logout -->
+      <button class="icon-btn" id="btn-logout" title="Logout" style="font-size:13px;">⏏️</button>
+    </div>
+  </header>
+
+  <!-- ── TICKETS TAB ── -->
+  <section class="content tab" data-tab="tickets">
+
+    <!-- Multi-select Sticky Banner -->
+    <div id="sel-banner" class="selbanner">
+      <div class="flex" style="align-items:center;gap:8px;">
+        <input type="checkbox" id="chk-select-all" style="width:18px;height:18px;cursor:pointer;">
+        <span id="sel-count">0 selected</span>
+      </div>
+      <div class="flex gap2" style="flex-wrap:wrap;justify-content:flex-end;">
+        <button class="btn btn-sm" style="background:#16A34A;color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(22,163,74,0.4);" onclick="sendAllSelectedAtOnce()">⚡ Send All Selected At Once</button>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="copyBatch()">📋 Copy All</button>
+        <button class="btn btn-sm" style="background:var(--wa);color:#fff;" onclick="openBatchQueue(getSelectedRowIds())">💬 Review Queue</button>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.25);color:#fff;" onclick="openBulkAssignModal()">👤 Assign</button>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:#fff;" onclick="clearSel()">✕</button>
+      </div>
+    </div>
+
+    <!-- Search Input -->
+    <div class="srch">
+      <span class="si">🔍</span>
+      <input type="search" id="si" placeholder="Search PNR, passenger, train, station, contact…" autocomplete="off">
+      <button class="sc" id="sc-btn">✕</button>
+    </div>
+
+    <!-- Filter Chips (Today/Yesterday default to booking/saving date) -->
+    <div class="frow">
+      <button class="chip" id="chip-filter" onclick="toggleFilter()">⚙️ More Filters</button>
+      <button class="chip on" id="chip-booked-today" onclick="setQuickFilter('booked-today')">📅 Booked Today</button>
+      <button class="chip" id="chip-booked-yday" onclick="setQuickFilter('booked-yday')">📅 Booked Yesterday</button>
+      <button class="chip" id="chip-upcoming" onclick="setQuickFilter('upcoming')">🔜 Upcoming</button>
+      <button class="chip archive" id="chip-archive" onclick="setQuickFilter('archive')">📁 Past / Archive</button>
+      <button class="chip" id="chip-cc" onclick="setQuickFilter('cc')">CC</button>
+      <button class="chip" id="chip-3a" onclick="setQuickFilter('3a')">3A</button>
+      <button class="chip" id="chip-sl" onclick="setQuickFilter('sl')">SL</button>
+      <button class="chip" id="chip-all" onclick="setQuickFilter('all')">🔄 Show All</button>
+    </div>
+
+    <!-- Detailed Filters Panel -->
+    <div id="fpanel" class="fpanel">
+      <div class="ff"><label>From Travel Date</label><input type="date" id="f-from"></div>
+      <div class="ff"><label>To Travel Date</label><input type="date" id="f-to"></div>
+      <div class="ff"><label>Passenger</label><input type="text" id="f-pax" placeholder="Passenger name"></div>
+      <div class="ff"><label>PNR</label><input type="text" id="f-pnr" placeholder="10-digit PNR" maxlength="10"></div>
+      <div class="ff"><label>Train</label><input type="text" id="f-train" placeholder="Number or name"></div>
+      <div class="ff"><label>From Station</label><input type="text" id="f-src" placeholder="Station code (e.g. ST)"></div>
+      <div class="ff"><label>To Station</label><input type="text" id="f-dst" placeholder="Station code (e.g. MMCT)"></div>
+      <div class="ff"><label>Class</label>
+        <select id="f-cls">
+          <option value="">All Classes</option>
+          <option value="SL">SL — Sleeper</option>
+          <option value="3A">3A — Third AC</option>
+          <option value="2A">2A — Second AC</option>
+          <option value="1A">1A — First AC</option>
+          <option value="CC">CC — Chair Car</option>
+          <option value="EC">EC — Exec Chair</option>
+          <option value="2S">2S — Second Sitting</option>
+        </select>
+      </div>
+      <div class="ff"><label>Coach</label><input type="text" id="f-coach" placeholder="e.g. C18"></div>
+      <div class="factions">
+        <button class="btn btn-gh btn-sm" onclick="clearFilters()">Clear</button>
+        <button class="btn btn-pr btn-sm" onclick="doSearch()">Apply Filters</button>
+      </div>
+    </div>
+
+    <!-- Section Bar -->
+    <div class="sh">
+      <div class="st">
+        <span>Tickets</span>
+        <button class="btn btn-gh btn-sm" id="btn-send-assigned" onclick="openAllAssignedQueue()" title="Send WhatsApp to all assigned contacts" style="font-size:11px;padding:3px 8px;">
+          🚀 Send Assigned (<span id="assigned-count">0</span>)
+        </button>
+      </div>
+      <div class="view-tools">
+        <span class="sc2" id="tcnt">Loading…</span>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading" class="loading" style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:36px;color:var(--t3);">
+      <div style="width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .7s linear infinite;"></div>
+      <span>Loading tickets…</span>
+    </div>
+
+    <!-- Card View List -->
+    <div id="tlist"></div>
+
+    <!-- Dense Table View -->
+    <div id="dense-table-container" class="dense-table-wrap">
+      <table class="dense-table">
+        <thead>
+          <tr>
+            <th style="width:32px;"></th>
+            <th>PNR</th>
+            <th>Route</th>
+            <th>Travel Date</th>
+            <th>Train</th>
+            <th>Class/Coach</th>
+            <th>Status</th>
+            <th>Primary Pax</th>
+            <th>Assigned</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="dense-tbody"></tbody>
+      </table>
+    </div>
+
+  </section>
+
+  <!-- ── DASHBOARD TAB ── -->
+  <section class="content tab hidden" data-tab="dashboard">
+    <div class="sh"><span class="st">📊 Dashboard Overview</span></div>
+    <div id="dash"></div>
+  </section>
+
+  <!-- ── ADMIN TAB ── -->
+  <section class="content tab hidden" data-tab="admin">
+    <div class="sh"><span class="st">🔧 System Administration</span></div>
+    <div class="agrid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <button class="btn btn-gh" id="btn-scan" style="min-height:70px;flex-direction:column;"><span style="font-size:24px;">🔄</span>Scan Google Drive</button>
+      <button class="btn btn-gh" id="btn-share" style="min-height:70px;flex-direction:column;"><span style="font-size:24px;">🌐</span>Toggle Sharing</button>
+      <button class="btn btn-gh" id="btn-repair" style="min-height:70px;flex-direction:column;"><span style="font-size:24px;">🔧</span>Repair DB</button>
+      <button class="btn btn-gh" id="btn-valid" style="min-height:70px;flex-direction:column;"><span style="font-size:24px;">✅</span>Validate Settings</button>
+      <button class="btn btn-gh" id="btn-backup" style="min-height:70px;flex-direction:column;"><span style="font-size:24px;">💾</span>Backup Settings</button>
+      <button class="btn btn-gh" id="btn-dups" style="min-height:70px;flex-direction:column;"><span style="font-size:24px;">⚠️</span>Find Duplicates</button>
+    </div>
+  </section>
+
+  <!-- Bottom Navigation -->
+  <nav class="bnav">
+    <button class="nb active" data-tab="tickets"><span class="ni">🎫</span><span>Tickets</span></button>
+    <button class="nb" data-tab="dashboard"><span class="ni">📊</span><span>Dashboard</span></button>
+    <button class="nb" data-tab="admin"><span class="ni">🔧</span><span>Admin</span></button>
+  </nav>
+
+</div>
+
+<!-- Floating Action Button: Quick Drive Scan -->
+<button class="fab" title="Scan Google Drive for new tickets" onclick="adminScan()">🔄</button>
+
+<!-- Sheet Overlay -->
+<div class="sovl" id="sovl"></div>
+
+<!-- ── BOTTOM SHEET: Ticket Detail & Message Preview ── -->
+<div class="bsheet" id="td-sheet">
+  <div class="shdl"></div>
+  <div class="flex" style="align-items:center;justify-content:space-between;margin-bottom:14px;">
+    <span class="shtitle">📌 WhatsApp Message Preview</span>
+    <button class="btn btn-gh btn-sm close-sheet">✕ Close</button>
+  </div>
+  <div id="td-body"></div>
+</div>
+
+<!-- ── BOTTOM SHEET: Fallback Copy Sheet ── -->
+<div class="bsheet" id="cp-sheet">
+  <div class="shdl"></div>
+  <div class="flex" style="align-items:center;justify-content:space-between;margin-bottom:14px;">
+    <span class="shtitle">📋 Copy Message</span>
+    <button class="btn btn-gh btn-sm close-sheet">✕ Close</button>
+  </div>
+  <textarea id="cp-text" style="width:100%;height:220px;background:var(--s2);border:1.5px solid var(--border);border-radius:var(--r-md);padding:12px;color:var(--text);font-family:var(--mono);font-size:13px;resize:none;outline:none;" readonly></textarea>
+</div>
+
+<!-- ── BOTTOM SHEET: Contacts Management ── -->
+<div class="bsheet" id="contacts-sheet">
+  <div class="shdl"></div>
+  <div class="flex" style="align-items:center;justify-content:space-between;margin-bottom:14px;">
+    <span class="shtitle">👥 Contacts & WhatsApp Groups</span>
+    <button class="btn btn-gh btn-sm close-sheet">✕ Close</button>
+  </div>
+
+  <!-- Add New Contact Form -->
+  <div style="background:var(--s2);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-bottom:16px;">
+    <span style="font-size:13px;font-weight:700;display:block;margin-bottom:10px;">➕ Add Contact / Group</span>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <input type="text" id="new-contact-name" placeholder="Name / Client (e.g. Rahul)" style="padding:8px 12px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-md);font-size:13px;outline:none;">
+      <input type="text" id="new-contact-phone" placeholder="Mobile (e.g. 9898000000)" style="padding:8px 12px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-md);font-size:13px;outline:none;">
+    </div>
+    <div style="margin-top:8px;">
+      <input type="text" id="new-contact-group" placeholder="WhatsApp Group Name or chat.whatsapp.com Link (Optional)" style="width:100%;padding:8px 12px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-md);font-size:13px;outline:none;">
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+      <button class="btn btn-pr btn-sm" onclick="addContact()">Save Contact</button>
+    </div>
+  </div>
+
+  <!-- WhatsApp Group Guide Box -->
+  <div style="background:rgba(37,211,102,0.08);border:1px solid rgba(37,211,102,0.3);border-radius:var(--r-md);padding:10px 14px;margin-bottom:14px;font-size:12px;line-height:1.5;">
+    <span style="font-weight:700;color:var(--wa);display:flex;align-items:center;gap:6px;margin-bottom:4px;">💡 How to send to WhatsApp Groups:</span>
+    <ol style="margin-left:18px;color:var(--t2);">
+      <li>Open your WhatsApp group → Tap Group Name → <b>Invite via link</b> → <b>Copy link</b> (e.g. <code>chat.whatsapp.com/AbCd...</code>).</li>
+      <li>Paste that link into the <b>WhatsApp Group Link</b> box above.</li>
+      <li>When you click send, our app <b>automatically copies the ticket to your clipboard</b> and opens the group!</li>
+      <li>Just press <b>Ctrl + V (Paste) and Enter</b> in the group chat.</li>
+    </ol>
+  </div>
+
+  <!-- Contacts Search -->
+  <div style="margin-bottom:12px;">
+    <input type="search" id="contacts-search" placeholder="Filter contacts or groups…" oninput="renderContactsList()" style="width:100%;padding:8px 12px;background:var(--s2);border:1.5px solid var(--border);border-radius:var(--r-md);font-size:13px;outline:none;">
+  </div>
+
+  <!-- Contacts List -->
+  <div id="contacts-list" style="max-height:360px;overflow-y:auto;"></div>
+</div>
+
+<!-- ── BOTTOM SHEET: Batch Dispatch Queue (Step-by-Step WhatsApp) ── -->
+<div class="bsheet" id="queue-sheet">
+  <div class="shdl"></div>
+  <div class="flex" style="align-items:center;justify-content:space-between;margin-bottom:12px;">
+    <div>
+      <span class="shtitle">🚀 WhatsApp Dispatch Queue</span>
+      <span class="sc2" id="queue-progress">0 of 0 sent</span>
+    </div>
+    <button class="btn btn-gh btn-sm close-sheet">✕ Close</button>
+  </div>
+  <p class="muted" style="font-size:12px;margin-bottom:14px;">
+    Click <b>Open WhatsApp</b> on each recipient below. Because browsers only open one chat tab per click, this queue lets you dispatch each ticket cleanly and tracks what has been sent.
+  </p>
+  <div id="queue-items-container" style="max-height:420px;overflow-y:auto;"></div>
+</div>
+
+<!-- ── BOTTOM SHEET: Settings Modal ── -->
+<div class="bsheet" id="settings-sheet">
+  <div class="shdl"></div>
+  <div class="flex" style="align-items:center;justify-content:space-between;margin-bottom:14px;">
+    <span class="shtitle">⚙️ App Settings</span>
+    <button class="btn btn-gh btn-sm close-sheet">✕ Close</button>
+  </div>
+
+  <!-- WhatsApp Footer Config -->
+  <div style="background:var(--s2);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-bottom:16px;">
+    <span style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">📝 WhatsApp Message Footer</span>
+    <span class="muted" style="font-size:11.5px;display:block;margin-bottom:10px;">
+      This line is automatically added to the bottom of each shared or copied ticket:
+    </span>
+    <input type="text" id="setting-footer" style="width:100%;padding:10px 12px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-md);font-size:13px;outline:none;" value="ticket booked by Jigar - 9898393487">
+    <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+      <button class="btn btn-pr btn-sm" onclick="saveSettings()">Save Footer</button>
+    </div>
+  </div>
+
+  <!-- Safe Cleanup / Delete Older Than X Days -->
+  <div style="background:var(--s2);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-bottom:16px;">
+    <span style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">🗑️ Manual Ticket Cleanup</span>
+    <span class="muted" style="font-size:11.5px;display:block;margin-bottom:10px;">
+      Permanently delete completed tickets older than a specific number of days:
+    </span>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span style="font-size:12px;">Delete tickets older than</span>
+      <select id="cleanup-days" style="padding:6px 10px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-md);font-size:13px;outline:none;">
+        <option value="15">15 Days</option>
+        <option value="30" selected>30 Days</option>
+        <option value="60">60 Days</option>
+        <option value="90">90 Days</option>
+      </select>
+      <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer;">
+        <input type="checkbox" id="cleanup-trash-files"> Also trash Drive PDFs
+      </label>
+      <button class="btn btn-danger btn-sm" onclick="runManualCleanup()">Delete Now</button>
+    </div>
+  </div>
+
+  <!-- PWA Native App Install -->
+  <div style="background:var(--s2);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:14px;margin-bottom:16px;">
+    <span style="font-size:13px;font-weight:700;display:block;margin-bottom:4px;">📲 Progressive Web App (PWA)</span>
+    <span class="muted" style="font-size:11.5px;display:block;margin-bottom:10px;">
+      Install this manager as a full-screen, standalone app on your Android phone, iPhone, Windows, or Mac desktop.
+    </span>
+    <button class="btn btn-pr btn-sm" onclick="triggerPwaInstall()">📲 Install App on This Device</button>
+  </div>
+
+  <!-- Apps Script Web App URL -->
+  <div style="background:var(--s2);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:14px;">
+    <span style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">🌐 Google Apps Script URL</span>
+    <input id="gas-url-display" type="text" style="width:100%;padding:8px 12px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-md);font-size:12px;font-family:var(--mono);outline:none;" placeholder="https://script.google.com/macros/s/...">
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+      <button class="btn btn-gh btn-sm" onclick="resetGasUrl()">Reset to Default</button>
+      <button class="btn btn-pr btn-sm" onclick="saveGasUrl()">Save URL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── BOTTOM SHEET: Single Ticket Contact Assign Popup ── -->
+<div class="bsheet" id="assign-sheet">
+  <div class="shdl"></div>
+  <div class="flex" style="align-items:center;justify-content:space-between;margin-bottom:14px;">
+    <span class="shtitle">👤 Assign Ticket to Contact</span>
+    <button class="btn btn-gh btn-sm close-sheet">✕ Close</button>
+  </div>
+  <p class="muted" style="font-size:12px;margin-bottom:12px;" id="assign-ticket-pnr-label">Select recipient:</p>
+  <div id="assign-contacts-options" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:14px;"></div>
+  <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;gap:8px;">
+    <button class="btn btn-gh btn-sm flex-1" onclick="openContactsSheet()">➕ Add New Contact</button>
+    <button class="btn btn-gh btn-sm" style="color:var(--danger);" onclick="unassignCurrentTicket()">Remove Assignment</button>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toasts" class="toasts"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+// STATE & STORAGE
+// ══════════════════════════════════════════════════════════════════════════════
+var TOKEN = localStorage.getItem('rtm_token') || '';
+var _allTickets = [];
+var _currentFilterType = 'booked-today'; // Default requested: Booked Today
+var _viewMode = localStorage.getItem('rtm_view_mode') || 'card'; // 'card' or 'table'
+var _bookedByFooter = localStorage.getItem('rtm_footer') || 'ticket booked by Jigar - 9898393487';
+var _contacts = [];
+var _ticketAssignments = JSON.parse(localStorage.getItem('rtm_ticket_assignments') || '{}'); // rowId -> contactId
+var selSet = new Set();
+var _assigningRowId = null;
+
+// ══════════════════════════════════════════════════════════════════════════════
+// THEME (DARK / LIGHT)
+// ══════════════════════════════════════════════════════════════════════════════
+function initTheme() {
+  var saved = localStorage.getItem('rtm_theme');
+  if (!saved) {
+    saved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+  }
+  setTheme(saved);
+}
+
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('rtm_theme', theme);
+  var btn = document.getElementById('btn-theme');
+  if (btn) btn.textContent = (theme === 'light') ? '☀️' : '🌙';
+}
+
+document.getElementById('btn-theme').addEventListener('click', function() {
+  var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  setTheme(cur === 'light' ? 'dark' : 'light');
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// VIEW MODE (CARD / DENSE TABLE)
+// ══════════════════════════════════════════════════════════════════════════════
+function initViewMode() {
+  applyViewMode(_viewMode);
+}
+
+function applyViewMode(mode) {
+  _viewMode = mode;
+  localStorage.setItem('rtm_view_mode', mode);
+  var btn = document.getElementById('btn-view');
+  var cardList = document.getElementById('tlist');
+  var tableWrap = document.getElementById('dense-table-container');
+
+  if (mode === 'table') {
+    if (btn) btn.textContent = '🗂️';
+    cardList.style.display = 'none';
+    tableWrap.style.display = 'block';
+  } else {
+    if (btn) btn.textContent = '📋';
+    cardList.style.display = 'block';
+    tableWrap.style.display = 'none';
+  }
+}
+
+document.getElementById('btn-view').addEventListener('click', function() {
+  applyViewMode(_viewMode === 'card' ? 'table' : 'card');
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// API CLIENT
+// ══════════════════════════════════════════════════════════════════════════════
+async function api(body) {
+  if (!GAS_URL) {
+    toast('❌ GAS URL not set. Open Settings to set it.', 'er');
+    throw new Error('GAS_URL not set');
+  }
+  var res = await fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(Object.assign({ token: TOKEN }, body))
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  var j = await res.json();
+  if (!j.success) {
+    if (j.message && j.message.includes('Unauthorised')) {
+      localStorage.removeItem('rtm_token');
+      window.location.href = getLoginUrl();
+    }
+    throw new Error(j.message || 'API error');
+  }
+  return j.data;
+}
+
+function getLoginUrl() {
+  if (window.location.hostname.indexOf('script.google.com') !== -1) {
+    return GAS_URL ? GAS_URL + '?page=login' : 'login.html';
+  }
+  return 'login.html';
+}
+
+function authCheck() {
+  TOKEN = localStorage.getItem('rtm_token') || '';
+  if (!TOKEN) {
+    window.location.href = getLoginUrl();
+    return false;
+  }
+  if (GAS_URL) {
+    var el = document.getElementById('gas-url-display');
+    if (el) el.value = GAS_URL;
+  }
+  return true;
+}
+
+document.getElementById('btn-logout').addEventListener('click', function() {
+  api({ action: 'logout' }).catch(function(){});
+  localStorage.removeItem('rtm_token');
+  window.location.href = getLoginUrl();
+});
+
+function saveGasUrl() {
+  var v = document.getElementById('gas-url-display').value.trim();
+  if (v && v.startsWith('http')) {
+    GAS_URL = v;
+    localStorage.setItem('rtm_gas_url', v);
+    toast('✅ Apps Script URL saved!', 'ok');
+  } else {
+    toast('❌ Enter a valid URL', 'er');
+  }
+}
+
+function resetGasUrl() {
+  GAS_URL = DEFAULT_GAS_URL;
+  localStorage.removeItem('rtm_gas_url');
+  var el = document.getElementById('gas-url-display');
+  if (el) el.value = DEFAULT_GAS_URL;
+  toast('✅ Reset to default URL!', 'ok');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TOASTS & BOTTOM SHEETS
+// ══════════════════════════════════════════════════════════════════════════════
+function toast(msg, type, dur) {
+  var c = document.getElementById('toasts');
+  var el = document.createElement('div');
+  el.className = 'toast ' + (type || 'if');
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(function() {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(8px)';
+    el.style.transition = 'all .3s';
+    setTimeout(function(){ el.remove(); }, 300);
+  }, dur || 3000);
+}
+
+function openSheet(id) {
+  document.querySelectorAll('.bsheet').forEach(function(s){ s.classList.remove('open'); });
+  var target = document.getElementById(id);
+  if (target) target.classList.add('open');
+  document.getElementById('sovl').classList.add('open');
+}
+
+function closeSheets() {
+  document.querySelectorAll('.bsheet').forEach(function(s){ s.classList.remove('open'); });
+  document.getElementById('sovl').classList.remove('open');
+}
+
+document.getElementById('sovl').addEventListener('click', closeSheets);
+document.querySelectorAll('.close-sheet').forEach(function(b){ b.addEventListener('click', closeSheets); });
+
+// ══════════════════════════════════════════════════════════════════════════════
+// CONTACTS MANAGEMENT
+// ══════════════════════════════════════════════════════════════════════════════
+async function loadContacts() {
+  try {
+    var res = await api({ action: 'get_contacts' });
+    _contacts = res.contacts || [];
+    localStorage.setItem('rtm_contacts_cache', JSON.stringify(_contacts));
+  } catch (e) {
+    var cached = localStorage.getItem('rtm_contacts_cache');
+    if (cached) _contacts = JSON.parse(cached);
+  }
+  updateAssignedCount();
+}
+
+function openContactsSheet() {
+  openSheet('contacts-sheet');
+  renderContactsList();
+}
+document.getElementById('btn-open-contacts').addEventListener('click', openContactsSheet);
+
+async function addContact() {
+  var name = document.getElementById('new-contact-name').value.trim();
+  var phone = document.getElementById('new-contact-phone').value.trim();
+  var group = document.getElementById('new-contact-group').value.trim();
+
+  if (!name) return toast('❌ Please enter a contact or group name', 'er');
+  if (!phone && !group) return toast('❌ Enter either phone number or WhatsApp group link', 'er');
+
+  toast('⏳ Saving contact…', 'if');
+  try {
+    var saved = await api({
+      action: 'save_contact',
+      contact: { name: name, phone: phone, groupLink: group }
+    });
+    _contacts.push(saved);
+    localStorage.setItem('rtm_contacts_cache', JSON.stringify(_contacts));
+    document.getElementById('new-contact-name').value = '';
+    document.getElementById('new-contact-phone').value = '';
+    document.getElementById('new-contact-group').value = '';
+    renderContactsList();
+    renderTickets();
+    toast('✅ Contact saved!', 'ok');
+  } catch (e) {
+    toast('❌ ' + e.message, 'er');
+  }
+}
+
+async function removeContact(id) {
+  if (!confirm('Are you sure you want to delete this contact?')) return;
+  try {
+    await api({ action: 'delete_contact', id: id });
+    _contacts = _contacts.filter(function(c){ return c.id !== id; });
+    localStorage.setItem('rtm_contacts_cache', JSON.stringify(_contacts));
+    renderContactsList();
+    renderTickets();
+    toast('✅ Contact deleted', 'ok');
+  } catch(e) {
+    toast('❌ ' + e.message, 'er');
+  }
+}
+
+function renderContactsList() {
+  var container = document.getElementById('contacts-list');
+  var query = (document.getElementById('contacts-search').value || '').toLowerCase();
+  var filtered = _contacts.filter(function(c) {
+    return c.name.toLowerCase().includes(query) || (c.phone && c.phone.includes(query)) || (c.groupLink && c.groupLink.toLowerCase().includes(query));
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = '<p class="muted" style="text-align:center;padding:20px;">No contacts found.</p>';
+    return;
+  }
+
+  container.innerHTML = filtered.map(function(c) {
+    var isGroup = !!c.groupLink && !c.phone;
+    var waUrl = c.phone ? ('https://wa.me/' + cleanPhone(c.phone)) : (c.groupLink.startsWith('http') ? c.groupLink : ('https://wa.me/?text=' + encodeURIComponent(c.groupLink)));
+    return '<div class="contact-item">' +
+      '<div class="contact-info">' +
+        '<div class="contact-name">' + esc(c.name) + (isGroup ? ' 👥' : '') + '</div>' +
+        '<div class="contact-sub">' +
+          (c.phone ? '<span>📞 ' + esc(c.phone) + '</span>' : '') +
+          (c.groupLink ? '<span class="contact-badge">Group: ' + esc(c.groupLink) + '</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:6px;">' +
+        '<button class="btn btn-wa btn-sm" onclick="window.open(\'' + esc(waUrl) + '\',\'_blank\')">💬 Chat</button>' +
+        '<button class="btn btn-gh btn-sm" style="color:var(--danger);" onclick="removeContact(\'' + esc(c.id) + '\')">✕</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function cleanPhone(phone) {
+  var p = String(phone || '').replace(/\D/g, '');
+  if (p.length === 10) p = '91' + p; // Default India prefix
+  return p;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TICKET CONTACT ASSIGNMENT
+// ══════════════════════════════════════════════════════════════════════════════
+function openAssignModal(rowId) {
+  _assigningRowId = rowId;
+  var ticket = _allTickets.find(function(t){ return t.rowId === rowId; });
+  document.getElementById('assign-ticket-pnr-label').textContent = 'Assign PNR: ' + (ticket ? ticket.pnr : rowId) + ' to:';
+
+  var container = document.getElementById('assign-contacts-options');
+  if (_contacts.length === 0) {
+    container.innerHTML = '<p class="muted" style="padding:14px;text-align:center;">No contacts yet. Click "Add New Contact" below.</p>';
+  } else {
+    container.innerHTML = _contacts.map(function(c) {
+      return '<div class="contact-item" style="cursor:pointer;" onclick="assignTicketToContact(\'' + esc(c.id) + '\')">' +
+        '<div class="contact-info">' +
+          '<div class="contact-name">' + esc(c.name) + '</div>' +
+          '<div class="contact-sub">' + (c.phone ? '📞 ' + esc(c.phone) : '👥 ' + esc(c.groupLink)) + '</div>' +
+        '</div>' +
+        '<span style="font-size:12px;color:var(--primary);font-weight:700;">Select →</span>' +
+      '</div>';
+    }).join('');
+  }
+  openSheet('assign-sheet');
+}
+
+function assignTicketToContact(contactId) {
+  if (!_assigningRowId) return;
+  _ticketAssignments[_assigningRowId] = contactId;
+  localStorage.setItem('rtm_ticket_assignments', JSON.stringify(_ticketAssignments));
+  closeSheets();
+  renderTickets();
+  updateAssignedCount();
+  toast('✅ Assigned to contact!', 'ok');
+}
+
+function unassignCurrentTicket() {
+  if (!_assigningRowId) return;
+  delete _ticketAssignments[_assigningRowId];
+  localStorage.setItem('rtm_ticket_assignments', JSON.stringify(_ticketAssignments));
+  closeSheets();
+  renderTickets();
+  updateAssignedCount();
+  toast('Assignment removed', 'if');
+}
+
+function openBulkAssignModal() {
+  if (selSet.size === 0) return toast('Select tickets first', 'if');
+  var container = document.getElementById('assign-contacts-options');
+  document.getElementById('assign-ticket-pnr-label').textContent = 'Assign ' + selSet.size + ' selected tickets to:';
+
+  container.innerHTML = _contacts.map(function(c) {
+    return '<div class="contact-item" style="cursor:pointer;" onclick="bulkAssignToContact(\'' + esc(c.id) + '\')">' +
+      '<div class="contact-info">' +
+        '<div class="contact-name">' + esc(c.name) + '</div>' +
+        '<div class="contact-sub">' + (c.phone ? '📞 ' + esc(c.phone) : '👥 ' + esc(c.groupLink)) + '</div>' +
+      '</div>' +
+      '<span style="font-size:12px;color:var(--primary);font-weight:700;">Assign All →</span>' +
+    '</div>';
+  }).join('');
+  openSheet('assign-sheet');
+}
+
+function bulkAssignToContact(contactId) {
+  selSet.forEach(function(rowId) {
+    _ticketAssignments[rowId] = contactId;
+  });
+  localStorage.setItem('rtm_ticket_assignments', JSON.stringify(_ticketAssignments));
+  closeSheets();
+  clearSel();
+  renderTickets();
+  updateAssignedCount();
+  toast('✅ Tickets assigned to contact!', 'ok');
+}
+
+function updateAssignedCount() {
+  var count = 0;
+  _allTickets.forEach(function(t) {
+    if (_ticketAssignments[t.rowId]) count++;
+  });
+  var el = document.getElementById('assigned-count');
+  if (el) el.textContent = count;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// STEP-BY-STEP BATCH WHATSAPP DISPATCH QUEUE
+// ══════════════════════════════════════════════════════════════════════════════
+var _queueItems = [];
+
+async function openAllAssignedQueue() {
+  var assignedRowIds = [];
+  _allTickets.forEach(function(t) {
+    if (_ticketAssignments[t.rowId]) assignedRowIds.push(t.rowId);
+  });
+  if (assignedRowIds.length === 0) {
+    return toast('No tickets currently assigned to contacts', 'if');
+  }
+  openBatchQueue(assignedRowIds);
+}
+
+async function openBatchQueue(rowIds) {
+  if (!rowIds || rowIds.length === 0) return toast('No tickets to send', 'if');
+  toast('⏳ Preparing dispatch queue…', 'if');
+
+  _queueItems = [];
+  for (var i = 0; i < rowIds.length; i++) {
+    var rid = rowIds[i];
+    var ticket = _allTickets.find(function(t){ return t.rowId === rid; });
+    var contactId = _ticketAssignments[rid];
+    var contact = _contacts.find(function(c){ return c.id === contactId; }) || null;
+
+    _queueItems.push({
+      rowId: rid,
+      ticket: ticket,
+      contact: contact,
+      sent: false,
+      message: null
+    });
+  }
+
+  renderQueue();
+  openSheet('queue-sheet');
+}
+
+function renderQueue() {
+  var container = document.getElementById('queue-items-container');
+  var total = _queueItems.length;
+  var sentCount = _queueItems.filter(function(q){ return q.sent; }).length;
+  document.getElementById('queue-progress').textContent = sentCount + ' of ' + total + ' sent';
+
+  container.innerHTML = _queueItems.map(function(item, idx) {
+    var t = item.ticket || {};
+    var c = item.contact;
+    var recipientName = c ? c.name : 'Unassigned (General Share)';
+    var targetInfo = c ? (c.phone ? '📞 ' + c.phone : '👥 ' + c.groupLink) : 'Manual select in WhatsApp';
+
+    return '<div class="queue-card ' + (item.sent ? 'sent' : '') + '">' +
+      '<div class="queue-head">' +
+        '<div class="queue-target">👤 ' + esc(recipientName) + ' <span class="muted" style="font-size:11px;">(' + esc(targetInfo) + ')</span></div>' +
+        '<span class="queue-status ' + (item.sent ? 'done' : 'pending') + '">' + (item.sent ? 'Sent ✅' : 'Pending') + '</span>' +
+      '</div>' +
+      '<div style="font-size:12px;color:var(--t2);display:flex;justify-content:space-between;">' +
+        '<span>PNR: <b>' + esc(t.pnr || '—') + '</b> (' + esc(t.fromCode || t.from || '') + ' → ' + esc(t.toCode || t.to || '') + ')</span>' +
+        '<span>Travel: ' + esc(t.boardingDate || '') + '</span>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">' +
+        '<button class="btn btn-gh btn-sm" onclick="copyQueueItemMsg(' + idx + ')">📋 Copy</button>' +
+        '<button class="btn btn-wa btn-sm" onclick="sendQueueItem(' + idx + ')">💬 Open WhatsApp</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+async function getOrFetchMessage(item) {
+  if (item.message) return item.message;
+  var d = await api({ action: 'get_message', rowId: item.rowId, footer: _bookedByFooter });
+  item.message = d.message;
+  return item.message;
+}
+
+async function sendQueueItem(idx) {
+  var item = _queueItems[idx];
+  if (!item) return;
+
+  toast('⏳ Opening WhatsApp…', 'if');
+  try {
+    var msg = await getOrFetchMessage(item);
+    var waUrl = 'https://wa.me/';
+
+    if (item.contact && item.contact.phone) {
+      waUrl += cleanPhone(item.contact.phone) + '?text=' + encodeURIComponent(msg);
+    } else if (item.contact && item.contact.groupLink) {
+      if (item.contact.groupLink.startsWith('http')) {
+        await navigator.clipboard.writeText(msg);
+        toast('📋 Message copied! Opening group…', 'ok');
+        window.open(item.contact.groupLink, '_blank');
+        item.sent = true;
+        renderQueue();
+        return;
+      } else {
+        waUrl += '?text=' + encodeURIComponent(msg);
+      }
+    } else {
+      waUrl += '?text=' + encodeURIComponent(msg);
+    }
+
+    window.open(waUrl, '_blank');
+    item.sent = true;
+    renderQueue();
+  } catch(e) {
+    toast('❌ ' + e.message, 'er');
+  }
+}
+
+async function copyQueueItemMsg(idx) {
+  var item = _queueItems[idx];
+  if (!item) return;
+  try {
+    var msg = await getOrFetchMessage(item);
+    await navigator.clipboard.writeText(msg);
+    toast('✅ Copied message!', 'ok');
+  } catch(e) {
+    toast('❌ ' + e.message, 'er');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════════════════════════════════════════
+function openSettingsSheet() {
+  document.getElementById('setting-footer').value = _bookedByFooter;
+  openSheet('settings-sheet');
+}
+document.getElementById('btn-open-settings').addEventListener('click', openSettingsSheet);
+
+async function saveSettings() {
+  var footerVal = document.getElementById('setting-footer').value.trim();
+  _bookedByFooter = footerVal;
+  localStorage.setItem('rtm_footer', footerVal);
+
+  toast('⏳ Saving settings…', 'if');
+  try {
+    await api({ action: 'save_settings', bookedByFooter: footerVal });
+    toast('✅ Footer saved successfully!', 'ok');
+  } catch(e) {
+    toast('⚠️ Saved locally, server update: ' + e.message, 'if');
+  }
+}
+
+async function runManualCleanup() {
+  var days = document.getElementById('cleanup-days').value;
+  var trash = document.getElementById('cleanup-trash-files').checked;
+  if (!confirm('Are you sure you want to delete all tickets older than ' + days + ' days?' + (trash ? '\nDrive PDFs will also be trashed.' : ''))) {
+    return;
+  }
+
+  toast('⏳ Purging old tickets…', 'if');
+  try {
+    var res = await api({ action: 'delete_old_tickets', days: days, deleteFiles: trash });
+    toast('✅ Deleted ' + (res.deleted || 0) + ' tickets' + (trash ? ', trashed ' + (res.filesMoved || 0) + ' PDFs' : ''), 'ok', 4000);
+    closeSheets();
+    loadTickets();
+  } catch(e) {
+    toast('❌ ' + e.message, 'er');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TICKETS SEARCH & RENDERING
+// ══════════════════════════════════════════════════════════════════════════════
+function getFilters() {
+  return {
+    query:       document.getElementById('si').value.trim(),
+    dateFrom:    document.getElementById('f-from').value,
+    dateTo:      document.getElementById('f-to').value,
+    passenger:   document.getElementById('f-pax').value.trim(),
+    pnr:         document.getElementById('f-pnr').value.trim(),
+    train:       document.getElementById('f-train').value.trim(),
+    from:        document.getElementById('f-src').value.trim(),
+    to:          document.getElementById('f-dst').value.trim(),
+    ticketClass: document.getElementById('f-cls').value,
+    coach:       document.getElementById('f-coach').value.trim(),
+    limit:       500
+  };
+}
+
+var _stimer = null;
+function doSearch() {
+  clearTimeout(_stimer);
+  _stimer = setTimeout(renderTickets, 250);
+}
+
+document.getElementById('si').addEventListener('input', doSearch);
+document.getElementById('sc-btn').addEventListener('click', function() {
+  document.getElementById('si').value = '';
+  doSearch();
+});
+
+function toggleFilter() {
+  document.getElementById('fpanel').classList.toggle('open');
+}
+
+function clearFilters() {
+  ['f-from','f-to','f-pax','f-pnr','f-train','f-src','f-dst','f-cls','f-coach'].forEach(function(id){
+    var el = document.getElementById(id); if (el) el.value = '';
+  });
+  document.getElementById('si').value = '';
+  renderTickets();
+}
+
+function setQuickFilter(type) {
+  _currentFilterType = type;
+  document.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('on'); });
+  var activeBtn = document.getElementById('chip-' + type);
+  if (activeBtn) activeBtn.classList.add('on');
+  renderTickets();
+}
+
+async function loadTickets() {
+  show('loading', true);
+  try {
+    var r = await api({ action: 'search', params: { limit: 1000 } });
+    _allTickets = r.tickets || [];
+    renderTickets();
+  } catch(e) {
+    document.getElementById('tlist').innerHTML = '<div style="text-align:center;padding:32px;"><span style="font-size:40px;">⚠️</span><h3 style="margin:10px 0;">Error Loading Tickets</h3><p class="muted">' + esc(e.message) + '</p></div>';
+  } finally {
+    show('loading', false);
+  }
+}
+
+function parseDateStr(str) {
+  if (!str) return null;
+  str = String(str).trim();
+  var m = str.match(/^(\d{2})[-\/](\d{2})[-\/](\d{4})/);
+  if (m) return new Date(parseInt(m[3]), parseInt(m[2]) - 1, parseInt(m[1]));
+  m = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return new Date(parseInt(m[1]), parseInt(m[2]) - 1, parseInt(m[3]));
+  m = str.match(/^(\d{2})[-\/]([A-Za-z]{3,4})[-\/](\d{4})/);
+  if (m) {
+    var months = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+    var mi = months[m[2].toLowerCase().substr(0, 3)] || 0;
+    return new Date(parseInt(m[3]), mi, parseInt(m[1]));
+  }
+  return null;
+}
+
+function fmtDate(d) {
+  if (!d || isNaN(d.getTime())) return '';
+  return String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
+}
+
+function renderTickets() {
+  var now = new Date();
+  now.setHours(0, 0, 0, 0);
+  var yday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  var nowStr = fmtDate(now);
+  var ydayStr = fmtDate(yday);
+
+  var f = getFilters();
+  var filtered = _allTickets.filter(function(t) {
+    // ── Quick Filter Mode ─────────────────────────────
+    var bDate = parseDateStr(t.boardingDate);
+    var isPast = bDate ? (bDate.getTime() < now.getTime()) : false;
+
+    // Booking / Saved Date
+    var impDate = parseDateStr(t.importDate);
+    var impStr = fmtDate(impDate);
+
+    if (_currentFilterType === 'booked-today') {
+      if (impStr !== nowStr) return false;
+    } else if (_currentFilterType === 'booked-yday') {
+      if (impStr !== ydayStr) return false;
+    } else if (_currentFilterType === 'upcoming') {
+      if (isPast) return false;
+    } else if (_currentFilterType === 'archive') {
+      if (!isPast) return false;
+    } else if (_currentFilterType === 'cc') {
+      if ((t.ticketClass || '').toUpperCase() !== 'CC') return false;
+    } else if (_currentFilterType === '3a') {
+      if ((t.ticketClass || '').toUpperCase() !== '3A') return false;
+    } else if (_currentFilterType === 'sl') {
+      if ((t.ticketClass || '').toUpperCase() !== 'SL') return false;
+    }
+
+    // ── Query Search (searches PNR, name, train, contact name, etc.) ────
+    if (f.query) {
+      var contact = _contacts.find(function(c){ return c.id === _ticketAssignments[t.rowId]; });
+      var searchable = [
+        t.pnr, t.from, t.fromCode, t.to, t.toCode,
+        t.trainNumber, t.trainName, t.ticketClass,
+        t.passengers, t.coach, t.boardingDate,
+        contact ? contact.name : '', contact ? contact.phone : ''
+      ].join(' ').toLowerCase();
+      if (!searchable.includes(f.query.toLowerCase())) return false;
+    }
+
+    // ── Detailed Filter Inputs ────────────────────────
+    if (f.pnr && t.pnr !== f.pnr) return false;
+    if (f.passenger && !(t.passengers || '').toLowerCase().includes(f.passenger.toLowerCase())) return false;
+    if (f.train && !((t.trainNumber || '').toLowerCase().includes(f.train.toLowerCase()) || (t.trainName || '').toLowerCase().includes(f.train.toLowerCase()))) return false;
+    if (f.from && !((t.from || '').toLowerCase().includes(f.from.toLowerCase()) || (t.fromCode || '').toLowerCase().includes(f.from.toLowerCase()))) return false;
+    if (f.to && !((t.to || '').toLowerCase().includes(f.to.toLowerCase()) || (t.toCode || '').toLowerCase().includes(f.to.toLowerCase()))) return false;
+    if (f.ticketClass && (t.ticketClass || '').toUpperCase() !== f.ticketClass.toUpperCase()) return false;
+    if (f.coach && !(t.coach || '').toUpperCase().includes(f.coach.toUpperCase())) return false;
+
+    return true;
+  });
+
+  document.getElementById('tcnt').textContent = filtered.length + ' of ' + _allTickets.length + ' tickets';
+
+  // Render Card View
+  var list = document.getElementById('tlist');
+  var denseBody = document.getElementById('dense-tbody');
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:40px 16px;"><span style="font-size:48px;">🎫</span><h3 style="margin:12px 0;">No tickets found</h3><p class="muted">Try switching between "Booked Today", "Booked Yesterday", or "Show All".</p></div>';
+    denseBody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:30px;" class="muted">No tickets found.</td></tr>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(cardHtml).join('');
+  denseBody.innerHTML = filtered.map(denseRowHtml).join('');
+
+  // Rebind Checkboxes
+  document.querySelectorAll('.tcb').forEach(function(cb) {
+    cb.addEventListener('change', function(e) {
+      e.stopPropagation();
+      var card = cb.closest('.tc');
+      if (card) card.classList.toggle('sel', cb.checked);
+      updateBanner();
+    });
+  });
+
+  updateAssignedCount();
+}
+
+function cardHtml(t) {
+  var pax = t.passengers ? t.passengers.split('\n') : [];
+  var n = pax.length;
+  var f = pax[0] ? pax[0].replace(/^\d+\.\s*/, '') : '';
+  var statusUpper = (t.bookingStatus || '').toUpperCase();
+  var sc = statusUpper.startsWith('CNF') ? 'cnf' : (statusUpper.startsWith('WL') ? 'wl' : 'rac');
+  var isChecked = selSet.has(t.rowId);
+
+  var assignedContactId = _ticketAssignments[t.rowId];
+  var assignedContact = _contacts.find(function(c){ return c.id === assignedContactId; });
+
+  // Format saved date badge
+  var impD = parseDateStr(t.importDate);
+  var now = new Date(); now.setHours(0,0,0,0);
+  var isSavedToday = impD && (fmtDate(impD) === fmtDate(now));
+  var savedBadge = isSavedToday ? '<span class="badge booked-tag">💾 Saved Today</span>' : (t.importDate ? '<span class="badge cls" title="Saved to folder">💾 ' + esc(t.importDate.split(' ')[0]) + '</span>' : '');
+
+  return '<div class="tc status-' + sc + (isChecked ? ' sel' : '') + ' fi" data-row-id="' + esc(t.rowId) + '">' +
+    '<div class="tc-top">' +
+      '<div class="tc-pnr-wrap">' +
+        '<span class="tc-pnr">PNR: ' + esc(t.pnr || '—') + '</span>' +
+        '<span class="tc-copy-icon" onclick="copyRaw(\'' + esc(t.pnr || '') + '\')" title="Copy PNR">📋</span>' +
+      '</div>' +
+      '<div class="tc-badges">' +
+        (t.ticketClass ? '<span class="badge cls">' + esc(t.ticketClass) + '</span>' : '') +
+        (t.bookingStatus ? '<span class="badge ' + sc + '">' + esc(t.bookingStatus) + '</span>' : '') +
+        savedBadge +
+        '<label style="margin-left:6px;cursor:pointer;">' +
+          '<input type="checkbox" class="tcb" data-row-id="' + esc(t.rowId) + '" ' + (isChecked ? 'checked' : '') + ' style="width:18px;height:18px;accent-color:var(--primary);">' +
+        '</label>' +
+      '</div>' +
+    '</div>' +
+
+    // Route Area
+    '<div class="tc-route">' +
+      '<div class="tc-station">' +
+        '<span class="tc-stn-code">' + esc(t.fromCode || t.from || '—') + '</span>' +
+        '<span class="tc-stn-name">' + esc(t.from || '') + '</span>' +
+      '</div>' +
+      '<div class="tc-mid">' +
+        '<span class="tc-train-info">' + esc((t.trainNumber || '') + ' ' + (t.trainName || '')) + '</span>' +
+        '<div class="tc-arrow-line">' +
+          '<span class="tc-arrow-symbol">➔</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tc-station dest">' +
+        '<span class="tc-stn-code">' + esc(t.toCode || t.to || '—') + '</span>' +
+        '<span class="tc-stn-name">' + esc(t.to || '') + '</span>' +
+      '</div>' +
+    '</div>' +
+
+    // Info Meta Pill
+    '<div class="tc-meta">' +
+      (t.boardingDate ? '<span class="tc-meta-item">📅 ' + esc(t.boardingDate) + '</span>' : '') +
+      (t.boardingTime ? '<span class="tc-meta-item">🕐 ' + esc(t.boardingTime) + '</span>' : '') +
+      (t.coach ? '<span class="tc-meta-item">🚃 Coach ' + esc(t.coach) + (t.berth ? ' (' + esc(t.berth) + ')' : '') + '</span>' : '') +
+      (n ? '<span class="tc-meta-item">👥 ' + n + ' pax</span>' : '') +
+      // Contact Assign Pill
+      '<div class="tc-contact-pill ' + (assignedContact ? 'assigned' : '') + '" onclick="openAssignModal(\'' + esc(t.rowId) + '\')">' +
+        '👤 ' + (assignedContact ? esc(assignedContact.name) : '+ Assign Contact') +
+      '</div>' +
+    '</div>' +
+
+    // Passenger Details shown by default
+    (pax.length > 0 ? (
+      '<div class="tc-pax-box">' +
+        '<div class="tc-pax-list open" style="display:flex;flex-direction:column;gap:6px;">' +
+          pax.map(function(p) {
+            return '<div class="tc-pax-row" style="display:flex;align-items:center;gap:6px;">' +
+              '<span style="color:var(--text);font-weight:600;">👤 ' + esc(p.replace(/^\d+\.\s*/, '')) + '</span>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+      '</div>'
+    ) : '') +
+
+    // Action Buttons
+    '<div class="tc-actions">' +
+      '<button class="btn btn-gh btn-sm" onclick="copyMsg(\'' + esc(t.rowId) + '\')">📋 Copy</button>' +
+      '<button class="btn btn-wa btn-sm" onclick="waMsg(\'' + esc(t.rowId) + '\')">💬 WhatsApp</button>' +
+      (t.driveLink ? '<button class="btn btn-gh btn-sm" onclick="window.open(\'' + esc(t.driveLink) + '\',\'_blank\')">⬇️ PDF</button>' : '') +
+      '<button class="btn btn-gh btn-sm" onclick="openDetail(\'' + esc(t.rowId) + '\')">👁️ Preview</button>' +
+      '<button class="btn btn-gh btn-sm" onclick="openAssignModal(\'' + esc(t.rowId) + '\')">👤 Assign</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function denseRowHtml(t) {
+  var pax = t.passengers ? t.passengers.split('\n') : [];
+  var firstPax = pax[0] ? pax[0].replace(/^\d+\.\s*/, '') : '—';
+  var isChecked = selSet.has(t.rowId);
+  var contact = _contacts.find(function(c){ return c.id === _ticketAssignments[t.rowId]; });
+
+  return '<tr>' +
+    '<td><input type="checkbox" class="tcb" data-row-id="' + esc(t.rowId) + '" ' + (isChecked ? 'checked' : '') + '></td>' +
+    '<td><span style="font-family:var(--mono);font-weight:700;color:var(--primary);">' + esc(t.pnr || '—') + '</span></td>' +
+    '<td><b>' + esc(t.fromCode || t.from || '') + '</b> → <b>' + esc(t.toCode || t.to || '') + '</b></td>' +
+    '<td>' + esc(t.boardingDate || '—') + '</td>' +
+    '<td>' + esc(t.trainNumber || '') + '</td>' +
+    '<td>' + esc(t.ticketClass || '') + ' ' + esc(t.coach || '') + '</td>' +
+    '<td><span class="badge ' + (t.bookingStatus && t.bookingStatus.toUpperCase().startsWith('CNF') ? 'cnf' : 'wl') + '">' + esc(t.bookingStatus || '—') + '</span></td>' +
+    '<td>' + esc(firstPax) + (pax.length > 1 ? ' (+' + (pax.length - 1) + ')' : '') + '</td>' +
+    '<td><span style="cursor:pointer;color:var(--primary);font-size:11px;" onclick="openAssignModal(\'' + esc(t.rowId) + '\')">' + (contact ? esc(contact.name) : '+ Assign') + '</span></td>' +
+    '<td>' +
+      '<div style="display:flex;gap:4px;">' +
+        '<button class="btn btn-gh btn-sm" onclick="copyMsg(\'' + esc(t.rowId) + '\')">📋</button>' +
+        '<button class="btn btn-wa btn-sm" onclick="waMsg(\'' + esc(t.rowId) + '\')">💬</button>' +
+        (t.driveLink ? '<button class="btn btn-gh btn-sm" onclick="window.open(\'' + esc(t.driveLink) + '\',\'_blank\')">⬇️</button>' : '') +
+      '</div>' +
+    '</td>' +
+  '</tr>';
+}
+
+function togglePaxList(rowId) {
+  var el = document.getElementById('pax-list-' + rowId);
+  if (el) el.classList.toggle('open');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SHARE ACTIONS & COPIES
+// ══════════════════════════════════════════════════════════════════════════════
+async function copyMsg(rowId) {
+  toast('⏳ Generating message…', 'if');
+  try {
+    var d = await api({ action: 'get_message', rowId: rowId, footer: _bookedByFooter });
+    try {
+      await navigator.clipboard.writeText(d.message);
+      toast('✅ Message copied to clipboard!', 'ok');
+    } catch(e2) {
+      showCopy(d.message);
+    }
+  } catch(e) {
+    toast('❌ ' + e.message, 'er');
+  }
+}
+
+async function copyRaw(text) {
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('✅ Copied: ' + text, 'ok', 1500);
+  } catch(e) {}
+}
+
+async function waMsg(rowId) {
+  var contactId = _ticketAssignments[rowId];
+  var contact = _contacts.find(function(c){ return c.id === contactId; });
+
+  toast('⏳ Opening WhatsApp…', 'if');
+  try {
+    var d = await api({ action: 'get_message', rowId: rowId, footer: _bookedByFooter });
+    var url = 'https://wa.me/';
+    if (contact && contact.phone) {
+      url += cleanPhone(contact.phone) + '?text=' + encodeURIComponent(d.message);
+    } else if (contact && contact.groupLink && contact.groupLink.startsWith('http')) {
+      await navigator.clipboard.writeText(d.message);
+      toast('📋 Message copied! Opening WhatsApp group…', 'ok');
+      window.open(contact.groupLink, '_blank');
+      return;
+    } else {
+      url += '?text=' + encodeURIComponent(d.message);
+    }
+    window.open(url, '_blank');
+  } catch(e) {
+    toast('❌ ' + e.message, 'er');
+  }
+}
+
+async function openDetail(rowId) {
+  openSheet('td-sheet');
+  document.getElementById('td-body').innerHTML = '<div style="text-align:center;padding:24px;">Loading preview…</div>';
+  try {
+    var d = await api({ action: 'get_message', rowId: rowId, footer: _bookedByFooter });
+    document.getElementById('td-body').innerHTML =
+      '<div style="background:var(--s2);border:1.5px solid var(--border);border-radius:var(--r-md);padding:14px;font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;line-height:1.6;max-height:300px;overflow-y:auto;">' + esc(d.message) + '</div>' +
+      '<div class="flex gap2 mt3">' +
+      '<button class="btn btn-gh flex-1" onclick="copyDetailMsg(' + JSON.stringify(d.message) + ')">📋 Copy</button>' +
+      '<button class="btn btn-wa flex-1" onclick="waMsg(\'' + esc(rowId) + '\')">💬 WhatsApp</button>' +
+      '</div>';
+  } catch(e) {
+    document.getElementById('td-body').innerHTML = '<p style="color:var(--danger);padding:14px;">❌ ' + esc(e.message) + '</p>';
+  }
+}
+
+async function copyDetailMsg(msg) {
+  try {
+    await navigator.clipboard.writeText(msg);
+    toast('✅ Copied!', 'ok');
+  } catch(e) {
+    showCopy(msg);
+  }
+}
+
+function showCopy(msg) {
+  document.getElementById('cp-text').value = msg;
+  openSheet('cp-sheet');
+  document.getElementById('cp-text').select();
+}
+
+// ── Multi-Select Actions ──
+function getSelectedRowIds() {
+  return Array.from(selSet);
+}
+
+function updateBanner() {
+  selSet.clear();
+  document.querySelectorAll('.tcb:checked').forEach(function(cb){ selSet.add(cb.dataset.rowId); });
+  var banner = document.getElementById('sel-banner');
+  if (selSet.size > 0) {
+    banner.classList.add('vis');
+    document.getElementById('sel-count').textContent = selSet.size + ' selected';
+  } else {
+    banner.classList.remove('vis');
+  }
+}
+
+function clearSel() {
+  selSet.clear();
+  document.querySelectorAll('.tcb:checked').forEach(function(cb){ cb.checked = false; });
+  document.querySelectorAll('.tc.sel').forEach(function(c){ c.classList.remove('sel'); });
+  document.getElementById('chk-select-all').checked = false;
+  updateBanner();
+}
+
+document.getElementById('chk-select-all').addEventListener('change', function(e) {
+  var checked = e.target.checked;
+  document.querySelectorAll('.tcb').forEach(function(cb) {
+    cb.checked = checked;
+    var card = cb.closest('.tc');
+    if (card) card.classList.toggle('sel', checked);
+  });
+  updateBanner();
+});
+
+async function copyBatch() {
+  if (selSet.size === 0) return toast('No tickets selected', 'if');
+  toast('⏳ Generating messages…', 'if');
+  try {
+    var d = await api({ action: 'get_batch_message', rowIds: Array.from(selSet), footer: _bookedByFooter });
+    try {
+      await navigator.clipboard.writeText(d.message);
+      toast('✅ Copied all messages!', 'ok');
+    } catch(e) {
+      showCopy(d.message);
+    }
+    clearSel();
+  } catch(e) {
+    toast('❌ ' + e.message, 'er');
+  }
+}
+
+async function sendAllSelectedAtOnce() {
+  var rowIds = getSelectedRowIds();
+  if (rowIds.length === 0) return toast('Select tickets first', 'if');
+
+  toast('🚀 Sending ' + rowIds.length + ' tickets…', 'if');
+
+  for (var i = 0; i < rowIds.length; i++) {
+    var rid = rowIds[i];
+    var ticket = _allTickets.find(function(t){ return t.rowId === rid; });
+    var contactId = _ticketAssignments[rid];
+    var contact = _contacts.find(function(c){ return c.id === contactId; });
+
+    try {
+      var d = await api({ action: 'get_message', rowId: rid, footer: _bookedByFooter });
+      var msg = d.message;
+
+      var waUrl = 'https://wa.me/';
+      if (contact && contact.phone) {
+        waUrl += cleanPhone(contact.phone) + '?text=' + encodeURIComponent(msg);
+        window.open(waUrl, '_blank');
+      } else if (contact && contact.groupLink) {
+        if (contact.groupLink.startsWith('http')) {
+          await navigator.clipboard.writeText(msg);
+          toast('📋 Copied PNR ' + (ticket ? ticket.pnr : '') + '! Opening group…', 'ok', 2000);
+          window.open(contact.groupLink, '_blank');
+        } else {
+          waUrl += '?text=' + encodeURIComponent(msg);
+          window.open(waUrl, '_blank');
+        }
+      } else {
+        waUrl += '?text=' + encodeURIComponent(msg);
+        window.open(waUrl, '_blank');
+      }
+
+      if (i < rowIds.length - 1) {
+        await new Promise(function(resolve){ setTimeout(resolve, 800); });
+      }
+    } catch (e) {
+      console.error('Dispatch error for ' + rid, e);
+    }
+  }
+
+  toast('✅ Dispatched all ' + rowIds.length + ' tickets!', 'ok', 4000);
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DASHBOARD & ADMIN ACTIONS
+// ══════════════════════════════════════════════════════════════════════════════
+async function loadDash() {
+  var c = document.getElementById('dash');
+  c.innerHTML = '<div style="text-align:center;padding:24px;">Loading dashboard…</div>';
+  try {
+    var d = await api({ action: 'dashboard' });
+    var s = d.stats || {};
+    c.innerHTML =
+      '<div class="sgrid">' +
+      scard('🎫', 'Total', s.total || 0) +
+      scard('📅', 'Today', s.today || 0) +
+      scard('🔜', 'Upcoming', s.upcoming || 0) +
+      scard('📁', 'Past', s.past || 0) +
+      '</div>' +
+      srow(d.folderOk ? 'g' : 'r', 'Drive Folder', d.folderName || 'Not set') +
+      srow(d.sharing === 'ON' ? 'g' : 'o', 'Public Sharing', d.sharing === 'ON' ? '🌐 Public' : '🔒 Private') +
+      srow('g', 'Last Scan', d.lastScan ? new Date(d.lastScan).toLocaleString() : 'Never');
+  } catch(e) {
+    c.innerHTML = '<p style="color:var(--danger);padding:16px;">❌ ' + esc(e.message) + '</p>';
+  }
+}
+
+function scard(ico, lbl, val) {
+  return '<div class="scard"><div style="font-size:26px;margin-bottom:6px;">' + ico + '</div><div class="sval">' + val + '</div><div class="slbl">' + lbl + '</div></div>';
+}
+function srow(dot, lbl, val) {
+  var color = dot === 'g' ? 'var(--accent)' : (dot === 'r' ? 'var(--danger)' : 'var(--warn)');
+  return '<div style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);margin-bottom:8px;">' +
+    '<span style="width:8px;height:8px;border-radius:50%;background:' + color + ';"></span>' +
+    '<span style="flex:1;color:var(--t2);font-size:13px;">' + lbl + '</span>' +
+    '<span style="font-weight:700;font-size:13px;">' + val + '</span>' +
+  '</div>';
+}
+
+async function adminScan() {
+  await adminAction('btn-scan', { action: 'scan' }, 'Scanning Drive…', function(r) {
+    return 'Scan Done! +' + (r.added || 0) + ' added, ' + (r.skipped || 0) + ' skipped';
+  });
+  loadTickets();
+}
+
+async function adminAction(btnId, body, loadMsg, fmtResult) {
+  var btn = document.getElementById(btnId);
+  var orig = btn ? btn.innerHTML : '';
+  if (btn) { btn.innerHTML = '⏳ ' + loadMsg; btn.disabled = true; }
+  toast('⏳ ' + loadMsg, 'if');
+  try {
+    var r = await api(body);
+    toast('✅ ' + fmtResult(r), 'ok', 4000);
+  } catch(e) {
+    toast('❌ ' + e.message, 'er', 5000);
+  } finally {
+    if (btn) { btn.innerHTML = orig; btn.disabled = false; }
+  }
+}
+
+document.getElementById('btn-scan').addEventListener('click', adminScan);
+document.getElementById('btn-share').addEventListener('click', function() { adminAction('btn-share', { action: 'toggle_sharing' }, 'Toggling…', function(r){ return (r.action === 'PUBLIC' ? '🌐 Public' : '🔒 Private') + ' (' + (r.changed || 0) + ' files)'; }); });
+document.getElementById('btn-repair').addEventListener('click', function() { adminAction('btn-repair', { action: 'repair' }, 'Repairing…', function(r){ return 'Repaired: ' + (r.repaired || 0) + ' rows'; }); });
+document.getElementById('btn-valid').addEventListener('click', function() { adminAction('btn-valid', { action: 'validate_settings' }, 'Validating…', function(r){ return r.valid ? '✅ Settings Valid' : '⚠️ Issues Found'; }); });
+document.getElementById('btn-backup').addEventListener('click', function() { adminAction('btn-backup', { action: 'backup' }, 'Backing up…', function(r){ return '✅ Backed up: ' + (r.fileName || ''); }); });
+document.getElementById('btn-dups').addEventListener('click', function() { adminAction('btn-dups', { action: 'find_duplicates' }, 'Checking…', function(r){ return Array.isArray(r) && r.length > 0 ? '⚠️ ' + r.length + ' duplicates' : '✅ No duplicates'; }); });
+
+// ── Tab Switching ──
+var curTab = 'tickets';
+function switchTab(tab) {
+  curTab = tab;
+  document.querySelectorAll('.nb').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === tab); });
+  document.querySelectorAll('.tab').forEach(function(s){ s.classList.toggle('hidden', s.dataset.tab !== tab); });
+  if (tab === 'tickets' && _allTickets.length === 0) loadTickets();
+  if (tab === 'dashboard') loadDash();
+}
+document.querySelectorAll('.nb').forEach(function(b){
+  b.addEventListener('click', function(){ switchTab(b.dataset.tab); });
+});
+
+// ── Utils ──
+function show(id, vis) {
+  var el = document.getElementById(id);
+  if (el) el.style.display = vis ? 'flex' : 'none';
+}
+function esc(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// PWA INSTALLATION PROMPT
+// ══════════════════════════════════════════════════════════════════════════════
+var _deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  _deferredInstallPrompt = e;
+  var btn = document.getElementById('btn-install-pwa');
+  if (btn) btn.style.display = 'flex';
+});
+
+function triggerPwaInstall() {
+  if (_deferredInstallPrompt) {
+    _deferredInstallPrompt.prompt();
+    _deferredInstallPrompt.userChoice.then(function(choice) {
+      if (choice.outcome === 'accepted') {
+        toast('🎉 Installing Tatkal Ticket Manager…', 'ok');
+      }
+      _deferredInstallPrompt = null;
+      var btn = document.getElementById('btn-install-pwa');
+      if (btn) btn.style.display = 'none';
+    });
+  } else {
+    var isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+    if (isIos) {
+      alert('To install on your iPhone / iPad:\n1. Tap the Share button at the bottom 📤\n2. Scroll down and tap "Add to Home Screen" 📲');
+    } else {
+      toast('To install: click your browser menu (⋮) and tap "Install app" or "Add to Home screen"', 'if', 5000);
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', async function() {
+  initTheme();
+  initViewMode();
+  if (!authCheck()) return;
+
+  await loadContacts();
+  await loadTickets();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js').catch(function(){});
+  }
+});
+</script>
+</body>
+</html>
